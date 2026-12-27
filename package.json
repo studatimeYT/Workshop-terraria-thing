@@ -1,0 +1,17 @@
+{
+  "name": "workshop-zip-downloader",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A mobile-friendly web interface and SteamCMD backend for downloading public Steam Workshop items as ZIP files.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "archiver": "^7.0.1",
+    "express": "^4.21.2"
+  }
+}
