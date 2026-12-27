@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <title>Workshop ZIP Downloader</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:#101827;color:#edf2ff;font:16px system-ui,sans-serif;display:grid;place-items:center;padding:20px}
+    main{width:min(100%,520px);background:#1b2638;border:1px solid #34445e;border-radius:20px;padding:24px;box-shadow:0 18px 55px #0005}
+    h1{font-size:27px;margin:0 0 8px}p{color:#b8c5d9;line-height:1.5}.field{margin:18px 0}label{display:block;font-weight:650;margin-bottom:8px}
+    input{width:100%;padding:14px;border-radius:12px;border:1px solid #52627c;background:#101827;color:white;font:inherit}
+    button{width:100%;padding:15px;border:0;border-radius:12px;background:#76a9ff;color:#081326;font-weight:800;font-size:16px}
+    button:disabled{opacity:.55}#status{min-height:24px;margin-top:16px;color:#d6e3fa;font-size:14px}.hint{font-size:13px}
+  </style>
+</head>
+<body><main>
+  <h1>Workshop ZIP Downloader</h1>
+  <p>Paste a Steam Workshop item link, choose its game's Steam App ID, and download the item as a ZIP.</p>
+  <form id="form">
+    <div class="field"><label for="url">Workshop URL or item ID</label><input id="url" required placeholder="https://steamcommunity.com/sharedfiles/filedetails/?id=..." autocomplete="url"></div>
+    <div class="field"><label for="appid">Steam game App ID</label><input id="appid" required inputmode="numeric" placeholder="105600 (Terraria)"></div>
+    <button id="go" type="submit">Download ZIP</button>
+  </form>
+  <div id="status" role="status" aria-live="polite"></div>
+  <p class="hint">Only publicly downloadable Workshop items are supported. This tool does not bypass private, removed, paid, or access-restricted content.</p>
+</main>
+<script>
+const form=document.querySelector("#form"), status=document.querySelector("#status"), go=document.querySelector("#go");
+form.addEventListener("submit",async e=>{
+  e.preventDefault();const url=document.querySelector("#url").value.trim(),appid=document.querySelector("#appid").value.trim();
+  go.disabled=true;status.textContent="Preparing download…";
+  try{
+    const response=await fetch("/download",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({url,appid})});
+    if(!response.ok){let msg="Download failed";try{msg=(await response.json()).error||msg}catch{}throw new Error(msg)}
+    const blob=await response.blob(),a=document.createElement("a"),objectUrl=URL.createObjectURL(blob);
+    a.href=objectUrl;a.download="workshop-"+new URLSearchParams(new URL(url.startsWith("http")?url:"https://steamcommunity.com/sharedfiles/filedetails/?id="+url).search).get("id")+".zip";
+    document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(objectUrl);status.textContent="ZIP downloaded!";
+  }catch(err){status.textContent=err.message}finally{go.disabled=false}
+});
+</script></body></html>
